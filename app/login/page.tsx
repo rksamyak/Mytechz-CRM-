@@ -5,7 +5,7 @@ import { LoginForm } from "@/components/auth/LoginForm";
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string }>;
+  searchParams: Promise<{ next?: string; error?: string }>;
 }) {
   const supabase = await createClient();
   const {
@@ -14,11 +14,14 @@ export default async function LoginPage({
 
   if (user) redirect("/");
 
-  const { next } = await searchParams;
+  const { next, error } = await searchParams;
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-ink-50 px-4">
-      <LoginForm next={next && next.startsWith("/") ? next : "/"} />
+      <LoginForm
+        next={next && next.startsWith("/") ? next : "/"}
+        error={error}
+      />
     </div>
   );
 }

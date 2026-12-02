@@ -7,7 +7,7 @@ export async function updateSession(request: NextRequest) {
 
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
     {
       cookies: {
         getAll() {
@@ -32,9 +32,16 @@ export async function updateSession(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const isLoginRoute = request.nextUrl.pathname === "/login";
+  // Temporary switch while Google sign-in is being set up: AUTH_DISABLED=true
+  // in .env.local lets everyone straight in. Remove it to turn login back on.
+  if (process.env.AUTH_DISABLED === "true") {
+    return response;
+  }
 
-  if (!user && !isLoginRoute) {
+  const isLoginRoute = request.nextUrl.pathname === "/login";
+  const isAuthCallback = request.nextUrl.pathname.startsWith("/auth/");
+
+  if (!user && !isLoginRoute && !isAuthCallback) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
     url.searchParams.set("next", request.nextUrl.pathname);
